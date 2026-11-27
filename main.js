@@ -214,6 +214,14 @@ function sendToBack() {
   pushToBack()
 }
 
+// 畫筆模式:要畫就得在最上面、拿到鍵盤(1 2 3 換筆那些單鍵)
+function toggleInk() {
+  if (!win) return
+  if (!onTop) bringToFront()
+  win.focus()
+  win.webContents.send('toggle-ink')
+}
+
 function pasteClipboardImage() {
   const image = clipboard.readImage()
   if (!image.isEmpty()) {
@@ -246,6 +254,7 @@ function buildTrayMenu() {
       { label: '加文字 / 圖片網址\tCtrl+Shift+Space', click: addSmart },
       { label: '貼剪貼簿圖片\tCtrl+Shift+V', click: pasteClipboardImage },
       { label: '加圖片(選檔)', click: addImage },
+      { label: '畫筆 / 白板\tCtrl+Shift+D', click: toggleInk },
       { label: '叫到最前面\tCtrl+Shift+↑', click: bringToFront },
       { label: '退到背景\tCtrl+Shift+↓', click: sendToBack },
       { type: 'separator' },
@@ -294,6 +303,7 @@ app.whenReady().then(() => {
   globalShortcut.register('CommandOrControl+Shift+Space', addSmart)
   globalShortcut.register('CommandOrControl+Shift+V', pasteClipboardImage)
   globalShortcut.register('CommandOrControl+Shift+X', clearAll)
+  globalShortcut.register('CommandOrControl+Shift+D', toggleInk)
   globalShortcut.register('CommandOrControl+Shift+Up', bringToFront)
   globalShortcut.register('CommandOrControl+Shift+Down', sendToBack)
 })

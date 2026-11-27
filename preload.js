@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('lanpai', {
   onShowHistory: (callback) => ipcRenderer.on('show-history', () => callback()),
   onExitSpotlight: (callback) => ipcRenderer.on('exit-spotlight', () => callback()),
   onShowHelp: (callback) => ipcRenderer.on('show-help', () => callback()),
+  onToggleInk: (callback) => ipcRenderer.on('toggle-ink', () => callback()),
   setIgnoreMouse: (ignore) => ipcRenderer.send('set-ignore-mouse', ignore),
   getPlan: () => ipcRenderer.invoke('get-plan'),
   startUpgrade: () => ipcRenderer.invoke('start-upgrade'),

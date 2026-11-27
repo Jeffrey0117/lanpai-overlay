@@ -1,0 +1,20 @@
+{
+  "repo": 1,
+  "name": "lanpai-overlay",
+  "what": "懶拍：錄影時蓋在螢幕上的透明層，把台詞、圖片釘在畫面上，也能直接在螢幕上畫重點、當白板寫字。",
+  "kind": "app",
+  "status": "live",
+  "work": {
+    "guide": "README.md",
+    "run": "npm start",
+    "test": "npm test（另有 npm run smoke：真的開一個視窗跑一遍，結果寫在 smoke-result.json）",
+    "build": "npm run dist（產出 dist/Lanpai-Overlay-<版本>-Setup.exe 和免安裝版；發版是手動傳到 GitHub Releases）"
+  },
+  "uses": [
+    "lanpai-server"
+  ],
+  "notes": [
+    "畫面端是幾支直接用 <script> 載入的檔（overlay.html 最下面），彼此用全域函式溝通；要給 node 測試的規則寫成 limits.js、ink-core.js 那種結尾 module.exports 的檔。",
+    "畫筆（ink.js）的線只在記憶體裡，不進快照也不進歷史；畫筆模式裡打的字是一般便籤。"
+  ]
+}

@@ -169,6 +169,29 @@
         display: none;
       }
 
+      /* 畫筆:底下一層白板/黑板,上面一張畫布。平常滑鼠穿過去;畫筆模式時畫布蓋在便籤上面接滑鼠 */
+      #ink-bg,
+      #ink-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+
+      body[data-board='white'] #ink-bg {
+        background: #ffffff;
+      }
+
+      body[data-board='black'] #ink-bg {
+        background: #111111;
+      }
+
+      body.inking #ink-canvas {
+        pointer-events: auto;
+        z-index: 50;
+      }
+
       .handle {
         position: absolute;
         right: -7px;
@@ -518,6 +541,8 @@
     <script src="history.js"></script>
     <script src="groups.js"></script>
     <script src="onboarding.js"></script>
+    <script src="ink-core.js"></script>
+    <script src="ink.js"></script>
     <script src="overlay.js"></script>
   </body>
 </html>
