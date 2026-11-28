@@ -23,7 +23,7 @@ You're recording a short video. You keep forgetting your lines, and every telepr
 You hit `Ctrl+Shift+Space`, type two lines, press Enter. Your script floats next to the camera — no background, just the words.
 Drag it where you want, scale it up, give it a dark backdrop. Done recording? Press Del. Gone like it was never there.
 
-Need your storyboard mid-shoot? `Win+Shift+S` to snip, `Ctrl+Shift+V` to pin. It's on screen.
+Need your storyboard mid-shoot? `Win+Shift+S` to snip, `Ctrl+Shift+V` then `Enter` to pin. It's on screen.
 
 At no point did a "window" appear.
 
@@ -48,7 +48,7 @@ At no point did a "window" appear.
 `Ctrl+Shift+Space` opens a smart input — type text, or paste an `https://` image URL and it becomes an image. No mode switch.
 
 ### Clipboard straight to screen
-`Ctrl+Shift+V` pins whatever image is in your clipboard. Pairs with `Win+Shift+S` for a two-second see-it-pin-it flow. Image URL in clipboard? Also works.
+`Ctrl+Shift+V` opens your clipboard history (the last 100 things you copied, images and text, kept only on this computer). The newest is already selected: `Enter` pins it, `Ctrl+Enter` copies it back, `Del` forgets it. Type after `cb` to search. Pairs with `Win+Shift+S` for a two-second see-it-pin-it flow.
 
 ### Hands-on elements, invisible everywhere else
 Over an element: drag to move, pull the corner handle to scale, double-click to edit, right-click to duplicate, Del or the trash icon to remove.
@@ -96,7 +96,7 @@ Nothing appears on launch — that's by design. The blue dot in your system tray
 | Key | Action |
 |---|---|
 | `Ctrl+Shift+Space` | Smart input (text / image URL) |
-| `Ctrl+Shift+V` | Pin clipboard image |
+| `Ctrl+Shift+V` | Clipboard history (`Enter` pins, `Ctrl+Enter` copies back) |
 | `Ctrl+Shift+X` | Clear everything |
 | `Ctrl+Shift+D` | Pen: draw anywhere on screen. `1` `2` `3` red/blue/black, `H` highlighter, `T` then click to type, `W`/`B` white/black board, `C` wipe the strokes but keep the text, `Ctrl+Z` undo a stroke, `Esc` to put the pen away (the drawing stays). Strokes are not saved and don't count toward the free plan. |
 | `Ctrl+Shift+↑` / `Ctrl+Shift+↓` | Bring to front / send to back; in focus mode, ↑ brings everything back |

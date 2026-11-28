@@ -298,6 +298,38 @@
   setPlan('free')
   assert('free: a restored layout above the limit is kept', pinnedCount() === 5)
 
+  // 剪貼簿歷史(smoke-main 塞了三筆:字、圖、最新的字)
+  setPlan('pro')
+  document.querySelectorAll('.el').forEach((el) => el.remove())
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const inputKey = (k, extra = {}) => entryInput.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...extra }))
+  openClipboardPanel()
+  await wait(150)
+  const rows = () => [...document.querySelectorAll('#text-entry .lr-row')]
+  assert('clip: Ctrl+Shift+V opens the list', entry.classList.contains('launching') && rows().length >= 3)
+  assert('clip: newest first and selected', rows()[0].classList.contains('on') && rows()[0].textContent.includes('最新的字'))
+  assert('clip: preview shows the selected text', document.querySelector('#text-entry .lr-preview').textContent.includes('最新的字'))
+  inputKey('ArrowDown')
+  assert('clip: arrow down moves to the picture', rows()[1].classList.contains('on') && !!document.querySelector('#text-entry .lr-preview img'))
+  inputKey('Enter')
+  await wait(300)
+  assert('clip: Enter pins the picture and closes', !entryOpen && document.querySelectorAll('.el.image').length === 1)
+  assert('clip: the pinned picture is its own copy', (document.querySelector('.el.image img').src || '').includes('/pins/'))
+  openEntry()
+  entryInput.value = 'cb 第一段'
+  entryInput.dispatchEvent(new Event('input'))
+  await wait(150)
+  assert('clip: typing after cb searches', rows().length === 1 && rows()[0].textContent.includes('第一段'))
+  inputKey('Delete')
+  await wait(150)
+  assert('clip: Del removes it from the history', rows().length === 0)
+  entryInput.value = '一般的字'
+  entryInput.dispatchEvent(new Event('input'))
+  assert('clip: without cb the box is the normal one', !entry.classList.contains('launching'))
+  inputKey('Enter')
+  assert('clip: normal typing still pins text', serializeElements().some((s) => s.text === '一般的字'))
+  document.querySelectorAll('.el').forEach((el) => el.remove())
+
   // 畫筆模式:進出、畫一筆、換板、打字、Ctrl+Z、清空;線不進快照、不算額度
   setPlan('pro')
   document.querySelectorAll('.el').forEach((el) => el.remove())

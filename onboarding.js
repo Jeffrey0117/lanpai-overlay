@@ -35,7 +35,7 @@ function showHelpCard() {
   list.className = 'help-list'
   const rows = [
     ['Ctrl+Shift+Space', '加文字 / 貼圖片網址 / 打 #標題 開便籤板'],
-    ['Ctrl+Shift+V', '把剪貼簿的圖直接釘上來'],
+    ['Ctrl+Shift+V', '剪貼簿歷史:Enter 釘上來 · Ctrl+Enter 複製回去'],
     ['點 · 雙擊 · 右鍵', '調樣式 · 改字 · 刪除'],
     ['拖曳 · 滾輪 · Alt+拖', '移動 · 縮放 · 複製'],
     ['Ctrl+Shift+D', '畫筆:1 2 3 換色 · H 螢光筆 · T 打字 · C 擦線 · W/B 白板黑板'],

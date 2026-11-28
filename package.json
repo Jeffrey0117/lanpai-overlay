@@ -1,13 +1,13 @@
 {
   "name": "lanpai-overlay",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Transparent on-screen overlay for text and images",
   "private": true,
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "smoke": "electron smoke-main.js",
-    "test": "node --test test/limits.test.js test/license.test.js test/ink.test.js",
+    "test": "node --test test/limits.test.js test/license.test.js test/ink.test.js test/clip.test.js",
     "release": "electron-builder --win --publish never",
     "icon": "node scripts/gen-icon.js",
     "dist": "electron-builder --win"
@@ -35,6 +35,9 @@
       "onboarding.js",
       "ink-core.js",
       "ink.js",
+      "clip-core.js",
+      "clipboard-history.js",
+      "launcher.js",
       "assets/**/*"
     ],
     "win": {

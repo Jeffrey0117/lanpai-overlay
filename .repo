@@ -1,7 +1,7 @@
 {
   "repo": 1,
   "name": "lanpai-overlay",
-  "what": "懶拍：錄影時蓋在螢幕上的透明層，把台詞、圖片釘在畫面上，也能直接在螢幕上畫重點、當白板寫字。",
+  "what": "懶拍：錄影時蓋在螢幕上的透明層，把台詞、圖片釘在畫面上，也能直接在螢幕上畫重點、當白板寫字；輸入框打 cb 是剪貼簿歷史。",
   "kind": "app",
   "status": "live",
   "work": {
@@ -15,6 +15,8 @@
   ],
   "notes": [
     "畫面端是幾支直接用 <script> 載入的檔（overlay.html 最下面），彼此用全域函式溝通；要給 node 測試的規則寫成 limits.js、ink-core.js 那種結尾 module.exports 的檔。",
-    "畫筆（ink.js）的線只在記憶體裡，不進快照也不進歷史；畫筆模式裡打的字是一般便籤。"
+    "畫筆（ink.js）的線只在記憶體裡，不進快照也不進歷史；畫筆模式裡打的字是一般便籤。",
+    "輸入框是指令列：launcher.js 認指令（clip-core.js 的 parseCommand），不是指令就照舊打字。剪貼簿歷史由主程序 clipboard-history.js 每秒看一次剪貼簿，存在 userData/clipboard；釘上螢幕的圖另存到 userData/pins。",
+    "畫面端的頂層 const 別取 window 上已有的名字（例如 lanpai）：contextBridge 放的屬性改不掉，整支檔會載入失敗。"
   ]
 }

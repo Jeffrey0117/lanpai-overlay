@@ -16,6 +16,7 @@ const path = require('path')
 const fs = require('fs')
 const { spawn } = require('child_process')
 const { createLicense } = require('./license')
+const { createClipboardHistory } = require('./clipboard-history')
 
 let win = null
 let tray = null
@@ -214,31 +215,40 @@ function sendToBack() {
   pushToBack()
 }
 
+let clips = null
+
+function initClipboardHistory() {
+  clips = createClipboardHistory({
+    dir: path.join(app.getPath('userData'), 'clipboard'),
+    clipboard,
+    nativeImage
+  })
+  ipcMain.handle('clip-list', (_event, query) => clips.list(query))
+  ipcMain.handle('clip-remove', (_event, id) => clips.remove(id))
+  ipcMain.handle('clip-pin-file', (_event, id) => clips.pinFile(id))
+  // 複製回去之後讓出焦點,Ctrl+V 才會貼進原本那個程式
+  ipcMain.handle('clip-copy', (_event, id) => {
+    const ok = clips.copy(id)
+    if (ok && win) win.blur()
+    return ok
+  })
+  clips.start()
+}
+
+// 剪貼簿歷史:就是輸入框打 cb,最新那筆已經選好(Enter = 釘上螢幕)
+function openClipboard() {
+  if (!win) return
+  if (!onTop) bringToFront()
+  win.webContents.send('open-clipboard')
+  win.focus()
+}
+
 // 畫筆模式:要畫就得在最上面、拿到鍵盤(1 2 3 換筆那些單鍵)
 function toggleInk() {
   if (!win) return
   if (!onTop) bringToFront()
   win.focus()
   win.webContents.send('toggle-ink')
-}
-
-function pasteClipboardImage() {
-  const image = clipboard.readImage()
-  if (!image.isEmpty()) {
-    try {
-      fs.mkdirSync(pasteDir, { recursive: true })
-      const filePath = path.join(pasteDir, `paste-${Date.now()}.png`)
-      fs.writeFileSync(filePath, image.toPNG())
-      win.webContents.send('add-image', filePath)
-    } catch (error) {
-      win.webContents.send('add-image', image.toDataURL())
-    }
-    return
-  }
-  const text = clipboard.readText().trim()
-  if (/^https?:\/\/\S+$/i.test(text)) {
-    win.webContents.send('add-image', text)
-  }
 }
 
 function createTray() {
@@ -252,7 +262,7 @@ function createTray() {
 function buildTrayMenu() {
   return Menu.buildFromTemplate([
       { label: '加文字 / 圖片網址\tCtrl+Shift+Space', click: addSmart },
-      { label: '貼剪貼簿圖片\tCtrl+Shift+V', click: pasteClipboardImage },
+      { label: '剪貼簿歷史\tCtrl+Shift+V', click: openClipboard },
       { label: '加圖片(選檔)', click: addImage },
       { label: '畫筆 / 白板\tCtrl+Shift+D', click: toggleInk },
       { label: '叫到最前面\tCtrl+Shift+↑', click: bringToFront },
@@ -282,6 +292,19 @@ function buildTrayMenu() {
   ])
 }
 
+// 快速鍵被別的程式先搶走時,按了會沒反應又不知道為什麼:講出來是哪幾個
+function registerHotkeys(list) {
+  const taken = list
+    .filter(([key, handler]) => !globalShortcut.register(key.replace(/^Ctrl/, 'CommandOrControl'), handler))
+    .map(([key]) => key)
+  if (!taken.length || !tray || process.platform !== 'win32') return
+  tray.displayBalloon({
+    iconType: 'warning',
+    title: '懶拍有快速鍵被別的程式佔走了',
+    content: `${taken.join('、')} 現在按了不會叫懶拍。把那個程式的同一組快速鍵拿掉,再重開懶拍。`
+  })
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 }
@@ -298,14 +321,17 @@ app.whenReady().then(() => {
 
   // 不在開機時清暫存:萬一上次是當機,要留著剪貼簿圖片給「還原」用;正常結束才清(will-quit)
   initLicense()
+  initClipboardHistory()
   createWindow()
   createTray()
-  globalShortcut.register('CommandOrControl+Shift+Space', addSmart)
-  globalShortcut.register('CommandOrControl+Shift+V', pasteClipboardImage)
-  globalShortcut.register('CommandOrControl+Shift+X', clearAll)
-  globalShortcut.register('CommandOrControl+Shift+D', toggleInk)
-  globalShortcut.register('CommandOrControl+Shift+Up', bringToFront)
-  globalShortcut.register('CommandOrControl+Shift+Down', sendToBack)
+  registerHotkeys([
+    ['Ctrl+Shift+Space', addSmart],
+    ['Ctrl+Shift+V', openClipboard],
+    ['Ctrl+Shift+X', clearAll],
+    ['Ctrl+Shift+D', toggleInk],
+    ['Ctrl+Shift+Up', bringToFront],
+    ['Ctrl+Shift+Down', sendToBack]
+  ])
 })
 
 app.on('will-quit', () => {
@@ -316,3 +342,6 @@ app.on('will-quit', () => {
 app.on('window-all-closed', () => {
   app.quit()
 })
+
+// 給 smoke-main 用:塞假的剪貼簿紀錄,不用動到真的剪貼簿
+module.exports = { clipboardHistory: () => clips }
