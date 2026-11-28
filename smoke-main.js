@@ -13,6 +13,9 @@ app.whenReady().then(() => {
   setTimeout(async () => {
     const win = BrowserWindow.getAllWindows()[0]
     try {
+      // 先走一次真的路:主程式傳「開畫筆」,畫面要收得到(之前只測直接呼叫,漏掉訊息沒接上)
+      win.webContents.send('toggle-ink')
+      await new Promise((resolve) => setTimeout(resolve, 300))
       const result = await win.webContents.executeJavaScript(testScript)
       fs.writeFileSync(path.join(__dirname, 'smoke-result.json'), result)
     } catch (error) {

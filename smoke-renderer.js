@@ -2,6 +2,10 @@
   const results = []
   const assert = (name, cond) => results.push({ name, pass: Boolean(cond) })
 
+  // smoke-main 已經從主程式傳過一次「開畫筆」
+  assert('ink: the hotkey message from main reaches the page', inking === true)
+  exitInk()
+
   // 首次啟動會自動跳歡迎卡,先關掉免得 helpOpen 影響互動斷言
   closeHelpCard()
 

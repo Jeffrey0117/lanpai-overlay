@@ -15,6 +15,18 @@ inkCanvas.id = 'ink-canvas'
 document.body.prepend(inkCanvas)
 document.body.prepend(inkBg)
 const inkCtx = inkCanvas.getContext('2d')
+const inkHint = document.createElement('div')
+inkHint.id = 'ink-hint'
+document.body.appendChild(inkHint)
+let inkHintTimer = null
+
+// 進出畫筆時閃一下,不然畫面上什麼都沒變,看不出有沒有進去
+function flashInkHint(text) {
+  inkHint.textContent = text
+  inkHint.classList.add('show')
+  clearTimeout(inkHintTimer)
+  inkHintTimer = setTimeout(() => inkHint.classList.remove('show'), 1800)
+}
 
 function sizeInkCanvas() {
   const ratio = window.devicePixelRatio || 1
@@ -86,6 +98,7 @@ function enterInk() {
   clearSelection()
   setInteractive(true)
   showInkState()
+  flashInkHint('畫筆 · 1 2 3 換色 · H 螢光筆 · T 打字 · W/B 白板黑板 · Esc 收起')
 }
 
 function exitInk() {
@@ -95,6 +108,7 @@ function exitInk() {
   inkStroke = null
   showInkState()
   setInteractive(false)
+  flashInkHint('畫筆收起來了')
 }
 
 function toggleInk() {
@@ -223,5 +237,6 @@ window.addEventListener(
 
 window.addEventListener('resize', sizeInkCanvas)
 sizeInkCanvas()
-api.onToggleInk(toggleInk)
-api.onClearAll(clearInk)
+// 用 window.lanpai,不是 api:api 在 overlay.js 才宣告,這支比它早載入,這時候還摸不到
+window.lanpai.onToggleInk(toggleInk)
+window.lanpai.onClearAll(clearInk)
