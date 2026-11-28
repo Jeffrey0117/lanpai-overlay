@@ -18,6 +18,7 @@ test('單鍵:1 2 3 換筆、H 螢光筆、T 打字、W B 白板黑板,其他不�
   assert.deepEqual(inkKeyAction('t'), { type: 'text' })
   assert.deepEqual(inkKeyAction('w'), { type: 'board', board: 'white' })
   assert.deepEqual(inkKeyAction('B'), { type: 'board', board: 'black' })
+  assert.deepEqual(inkKeyAction('c'), { type: 'wipe' })
   assert.equal(inkKeyAction('4'), null)
   assert.equal(inkKeyAction('Enter'), null)
 })
@@ -50,6 +51,16 @@ test('筆畫加點不改原本那筆,太近的點不收', () => {
   const longer = extendStroke(s, 20, 10)
   assert.equal(longer.points.length, 2)
   assert.equal(s.points.length, 1)
+})
+
+test('C 擦線:之前的線不畫、之後畫的照畫;退掉擦線,線回來', () => {
+  const line = (x) => ({ kind: 'stroke', stroke: startStroke({ type: 'pen', color: '#000' }, x, 0) })
+  const a = line(1)
+  const b = line(2)
+  const wiped = [a, { kind: 'text', id: 'e1' }, { kind: 'wipe' }, b]
+  assert.deepEqual(inkStrokes(wiped), [b.stroke])
+  assert.deepEqual(inkStrokes(wiped.slice(0, 3)), [])
+  assert.deepEqual(inkStrokes(undoInkAction(wiped.slice(0, 3)).actions), [a.stroke])
 })
 
 test('Ctrl+Z 退最後一個動作,沒東西就不動', () => {

@@ -98,7 +98,7 @@ Nothing appears on launch — that's by design. The blue dot in your system tray
 | `Ctrl+Shift+Space` | Smart input (text / image URL) |
 | `Ctrl+Shift+V` | Pin clipboard image |
 | `Ctrl+Shift+X` | Clear everything |
-| `Ctrl+Shift+D` | Pen: draw anywhere on screen. `1` `2` `3` red/blue/black, `H` highlighter, `T` then click to type, `W`/`B` white/black board, `Ctrl+Z` undo a stroke, `Esc` to put the pen away (the drawing stays). Strokes are not saved and don't count toward the free plan. |
+| `Ctrl+Shift+D` | Pen: draw anywhere on screen. `1` `2` `3` red/blue/black, `H` highlighter, `T` then click to type, `W`/`B` white/black board, `C` wipe the strokes but keep the text, `Ctrl+Z` undo a stroke, `Esc` to put the pen away (the drawing stays). Strokes are not saved and don't count toward the free plan. |
 | `Ctrl+Shift+↑` / `Ctrl+Shift+↓` | Bring to front / send to back; in focus mode, ↑ brings everything back |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo content changes (last 30 versions kept; older ones via tray → 還原較早版本) |
 | `Del` | Delete selected element |

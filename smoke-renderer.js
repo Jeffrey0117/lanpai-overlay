@@ -335,6 +335,17 @@
   key('Escape')
   assert('ink: Esc leaves, the drawing stays', !inking && inkActions.length === 1)
   assert('ink: after leaving the mouse goes through again', getComputedStyle(inkCanvas).pointerEvents === 'none' && !shouldBeInteractive(document.body))
+  toggleInk()
+  key('t')
+  pointer('pointerdown', 400, 400)
+  await new Promise((r) => setTimeout(r, 20))
+  editingContent.textContent = '留著'
+  finishTextEdit()
+  key('c')
+  assert('ink: C wipes the strokes but keeps the text', inkStrokes(inkActions).length === 0 && pinnedCount() === 1)
+  key('z', { ctrlKey: true })
+  assert('ink: Ctrl+Z after C brings the strokes back', inkStrokes(inkActions).length === 1 && pinnedCount() === 1)
+  exitInk()
   clearInk()
   assert('ink: clearing wipes the drawing', inkActions.length === 0)
 

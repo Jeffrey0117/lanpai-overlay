@@ -98,7 +98,7 @@ function enterInk() {
   clearSelection()
   setInteractive(true)
   showInkState()
-  flashInkHint('畫筆 · 1 2 3 換色 · H 螢光筆 · T 打字 · W/B 白板黑板 · Esc 收起')
+  flashInkHint('畫筆 · 1 2 3 換色 · H 螢光筆 · T 打字 · C 擦線 · W/B 白板黑板 · Esc 收起')
 }
 
 function exitInk() {
@@ -156,6 +156,11 @@ function applyInkKey(action) {
     inkPlacingText = false
   } else if (action.type === 'text') {
     inkPlacingText = !inkPlacingText
+  } else if (action.type === 'wipe') {
+    if (inkStrokes(inkActions).length) {
+      inkActions = [...inkActions, { kind: 'wipe' }]
+      flashInkHint('線擦掉了,字留著 · Ctrl+Z 救回來')
+    }
   } else if (action.type === 'board') {
     inkBoard = nextBoard(inkBoard, action.board)
   }

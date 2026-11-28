@@ -16,6 +16,7 @@ function inkKeyAction(key) {
   if (INK_PENS[k]) return { type: 'pen', color: INK_PENS[k] }
   if (k === 'h') return { type: 'highlight' }
   if (k === 't') return { type: 'text' }
+  if (k === 'c') return { type: 'wipe' }
   if (INK_BOARDS[k]) return { type: 'board', board: INK_BOARDS[k] }
   return null
 }
@@ -43,7 +44,11 @@ function undoInkAction(actions) {
   return { actions: actions.slice(0, -1), undone: actions[actions.length - 1] }
 }
 
-const inkStrokes = (actions) => actions.filter((a) => a.kind === 'stroke').map((a) => a.stroke)
+// C 擦線也是一個動作(wipe):它之前的線不畫,字不受影響;Ctrl+Z 退掉它,線就回來
+function inkStrokes(actions) {
+  const lastWipe = actions.map((a) => a.kind).lastIndexOf('wipe')
+  return actions.slice(lastWipe + 1).filter((a) => a.kind === 'stroke').map((a) => a.stroke)
+}
 
 if (typeof module !== 'undefined') {
   module.exports = {
