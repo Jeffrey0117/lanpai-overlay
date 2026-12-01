@@ -26,10 +26,10 @@ function nextBoard(current, wanted) {
   return current === wanted ? null : wanted
 }
 
-// 收起畫筆:板子一定跟著收(收起後單鍵失效,板子留著就關不掉)。
-// 板上的線是寫在板子上的,跟著擦掉(記成一次擦線,Ctrl+Z 救得回);沒開板子時畫在畫面上的線照舊留著。
-function leaveInk(actions, board) {
-  const wipe = board && inkStrokes(actions).length
+// 收起畫筆 = 畫面還原:板子收掉、線擦掉(收起後單鍵失效,留著就清不掉)。
+// 擦線記成一次 wipe,回到畫筆按 Ctrl+Z 救得回;打的字是便籤,不動。
+function leaveInk(actions) {
+  const wipe = inkStrokes(actions).length > 0
   return { actions: wipe ? [...actions, { kind: 'wipe' }] : actions, board: null }
 }
 

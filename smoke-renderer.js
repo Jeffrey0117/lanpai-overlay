@@ -365,9 +365,12 @@
   pointer('pointerdown', 10, 10)
   pointer('pointerup', 10, 10)
   key('Escape')
-  assert('ink: Esc leaves, the drawing stays', !inking && inkActions.length === 1)
+  const gone = inkCtx.getImageData(Math.round(10 * devicePixelRatio), Math.round(10 * devicePixelRatio), 1, 1).data
+  assert('ink: Esc leaves and wipes the drawing', !inking && inkStrokes(inkActions).length === 0 && gone[3] === 0)
   assert('ink: after leaving the mouse goes through again', getComputedStyle(inkCanvas).pointerEvents === 'none' && !shouldBeInteractive(document.body))
   toggleInk()
+  key('z', { ctrlKey: true })
+  assert('ink: back in pen mode, Ctrl+Z brings the wiped drawing back', inkStrokes(inkActions).length === 1)
   key('t')
   pointer('pointerdown', 400, 400)
   await new Promise((r) => setTimeout(r, 20))

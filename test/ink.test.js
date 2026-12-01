@@ -30,16 +30,16 @@ test('同一種板再按一次回到透明,按另一種就換過去', () => {
   assert.equal(nextBoard('white', 'black'), 'black')
 })
 
-test('收起畫筆:板子跟著收,板上的線一起擦(Ctrl+Z 救得回);沒開板子就原樣留著', () => {
+test('收起畫筆:板子收掉、線擦掉(Ctrl+Z 救得回),字不動;沒線就不多記一筆', () => {
   const a = { kind: 'stroke', stroke: startStroke({ type: 'pen', color: '#000' }, 0, 0) }
-  const onBoard = leaveInk([a], 'black')
-  assert.equal(onBoard.board, null)
-  assert.deepEqual(inkStrokes(onBoard.actions), [])
-  assert.deepEqual(inkStrokes(undoInkAction(onBoard.actions).actions), [a.stroke])
-  assert.deepEqual(leaveInk([], 'white'), { actions: [], board: null })
-  const clear = leaveInk([a], null)
-  assert.equal(clear.board, null)
-  assert.deepEqual(clear.actions, [a])
+  const note = { kind: 'text', id: 'e1' }
+  const left = leaveInk([a, note])
+  assert.equal(left.board, null)
+  assert.deepEqual(inkStrokes(left.actions), [])
+  assert.ok(left.actions.includes(note))
+  assert.deepEqual(inkStrokes(undoInkAction(left.actions).actions), [a.stroke])
+  assert.deepEqual(leaveInk([]), { actions: [], board: null })
+  assert.deepEqual(leaveInk([note]).actions, [note])
 })
 
 test('黑筆在黑板上畫成白色,其他顏色不變', () => {

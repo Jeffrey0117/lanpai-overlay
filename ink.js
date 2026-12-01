@@ -119,12 +119,12 @@ function exitInk() {
   inking = false
   inkPlacingText = false
   inkStroke = null
-  const left = leaveInk(inkActions, inkBoard)
+  const left = leaveInk(inkActions)
   inkActions = left.actions
   inkBoard = left.board
   showInkState()
   setInteractive(false)
-  flashInkHint('畫筆收起來了 · Ctrl+Shift+D 再叫出來')
+  flashInkHint('畫筆收起來了,畫的也擦掉了 · Ctrl+Shift+D 再叫出來')
 }
 
 function toggleInk() {
