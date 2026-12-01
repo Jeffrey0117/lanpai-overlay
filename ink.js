@@ -20,6 +20,19 @@ inkHint.id = 'ink-hint'
 document.body.appendChild(inkHint)
 let inkHintTimer = null
 
+// 用法:畫筆模式裡上緣留一顆淡淡的「畫筆 ?」,滑鼠移上去就整條攤開。不用背,忘了就去碰它
+const INK_USAGE = '1 2 3 換色 · H 螢光筆 · T 打字 · C 擦線 · Ctrl+Z 復原 · W 白板 · B 黑板(再按一次收掉) · Esc 收起'
+const inkHelp = document.createElement('div')
+inkHelp.id = 'ink-help'
+const inkHelpShort = document.createElement('span')
+inkHelpShort.className = 'short'
+inkHelpShort.textContent = '畫筆 ?'
+const inkHelpFull = document.createElement('span')
+inkHelpFull.className = 'full'
+inkHelpFull.textContent = INK_USAGE
+inkHelp.append(inkHelpShort, inkHelpFull)
+document.body.appendChild(inkHelp)
+
 // 進出畫筆時閃一下,不然畫面上什麼都沒變,看不出有沒有進去
 function flashInkHint(text) {
   inkHint.textContent = text
@@ -98,7 +111,7 @@ function enterInk() {
   clearSelection()
   setInteractive(true)
   showInkState()
-  flashInkHint('畫筆 · 1 2 3 換色 · H 螢光筆 · T 打字 · C 擦線 · W/B 白板黑板 · Esc 收起')
+  flashInkHint(`畫筆 · ${INK_USAGE}`)
 }
 
 function exitInk() {
@@ -106,9 +119,12 @@ function exitInk() {
   inking = false
   inkPlacingText = false
   inkStroke = null
+  const left = leaveInk(inkActions, inkBoard)
+  inkActions = left.actions
+  inkBoard = left.board
   showInkState()
   setInteractive(false)
-  flashInkHint('畫筆收起來了')
+  flashInkHint('畫筆收起來了 · Ctrl+Shift+D 再叫出來')
 }
 
 function toggleInk() {

@@ -214,6 +214,51 @@
         opacity: 1;
       }
 
+      /* 畫筆模式才有;平常很淡(錄影不搶戲),滑鼠移上去攤開完整用法 */
+      #ink-help {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(20, 20, 20, 0.85);
+        color: #fff;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: default;
+        z-index: 55;
+        display: none;
+        opacity: 0.28;
+        transition: opacity 0.2s;
+      }
+
+      body.inking #ink-help {
+        display: block;
+      }
+
+      #ink-help .full {
+        display: none;
+      }
+
+      #ink-help:hover {
+        opacity: 1;
+        font-size: 14px;
+      }
+
+      #ink-help:hover .short {
+        display: none;
+      }
+
+      #ink-help:hover .full {
+        display: inline;
+      }
+
+      #ink-hint.show ~ #ink-help {
+        opacity: 0;
+        pointer-events: none;
+      }
+
       .handle {
         position: absolute;
         right: -7px;

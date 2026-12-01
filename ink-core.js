@@ -26,6 +26,13 @@ function nextBoard(current, wanted) {
   return current === wanted ? null : wanted
 }
 
+// 收起畫筆:板子一定跟著收(收起後單鍵失效,板子留著就關不掉)。
+// 板上的線是寫在板子上的,跟著擦掉(記成一次擦線,Ctrl+Z 救得回);沒開板子時畫在畫面上的線照舊留著。
+function leaveInk(actions, board) {
+  const wipe = board && inkStrokes(actions).length
+  return { actions: wipe ? [...actions, { kind: 'wipe' }] : actions, board: null }
+}
+
 function startStroke(tool, x, y) {
   const look = tool.type === 'highlight' ? INK_HIGHLIGHT : { ...INK_PEN, color: tool.color }
   return { color: look.color, width: look.width, alpha: look.alpha, points: [{ x, y }] }
@@ -57,6 +64,7 @@ if (typeof module !== 'undefined') {
     inkColor,
     inkKeyAction,
     nextBoard,
+    leaveInk,
     startStroke,
     extendStroke,
     undoInkAction,
