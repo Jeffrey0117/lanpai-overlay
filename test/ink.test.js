@@ -3,6 +3,8 @@ const assert = require('node:assert/strict')
 const {
   INK_PENS,
   INK_HIGHLIGHT,
+  INK_ERASER,
+  strokesHitAlong,
   inkColor,
   inkKeyAction,
   nextBoard,
@@ -74,6 +76,29 @@ test('C 擦線:之前的線不畫、之後畫的照畫;退掉擦線,線回來', 
   assert.deepEqual(inkStrokes(wiped), [b.stroke])
   assert.deepEqual(inkStrokes(wiped.slice(0, 3)), [])
   assert.deepEqual(inkStrokes(undoInkAction(wiped.slice(0, 3)).actions), [a.stroke])
+})
+
+test('右鍵擦線:碰到的整筆消失,沒碰到的留著;Ctrl+Z 一次救回這趟擦掉的', () => {
+  const draw = (...pts) => ({
+    kind: 'stroke',
+    stroke: pts.slice(1).reduce((s, [x, y]) => extendStroke(s, x, y), startStroke({ type: 'pen', color: '#000' }, ...pts[0]))
+  })
+  const flat = draw([0, 100], [200, 100])
+  const far = draw([0, 300], [200, 300])
+  const dot = draw([400, 400])
+  const actions = [flat, far, dot]
+  const live = inkStrokes(actions)
+  // 點在線段中間(不是端點)也算碰到
+  assert.deepEqual(strokesHitAlong(live, { x: 100, y: 108 }, { x: 100, y: 108 }, INK_ERASER), [flat.stroke])
+  assert.deepEqual(strokesHitAlong(live, { x: 100, y: 200 }, { x: 100, y: 200 }, INK_ERASER), [])
+  assert.deepEqual(strokesHitAlong(live, { x: 405, y: 405 }, { x: 405, y: 405 }, INK_ERASER), [dot.stroke])
+  // 滑鼠甩很快:兩個取樣點之間跨過的線也要擦到
+  assert.deepEqual(strokesHitAlong(live, { x: 100, y: 0 }, { x: 100, y: 400 }, INK_ERASER), [flat.stroke, far.stroke])
+  const erased = [...actions, { kind: 'erase', gone: [flat.stroke, far.stroke] }]
+  assert.deepEqual(inkStrokes(erased), [dot.stroke])
+  assert.deepEqual(inkStrokes(undoInkAction(erased).actions), live)
+  // 擦過之後再全擦、再退掉全擦:之前擦掉的不會跟著回來
+  assert.deepEqual(inkStrokes(undoInkAction([...erased, { kind: 'wipe' }]).actions), [dot.stroke])
 })
 
 test('Ctrl+Z 退最後一個動作,沒東西就不動', () => {

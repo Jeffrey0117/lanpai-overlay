@@ -7,6 +7,8 @@ let inkActions = []
 let inkStroke = null
 let inkPlacingText = false
 let inkFrame = 0
+// 右鍵按住拖 = 橡皮擦。last 是上一個位置,action 是這一趟擦掉的(一趟算一個動作,Ctrl+Z 一次救回)
+let inkErasing = null
 
 const inkBg = document.createElement('div')
 inkBg.id = 'ink-bg'
@@ -21,7 +23,7 @@ document.body.appendChild(inkHint)
 let inkHintTimer = null
 
 // 用法:畫筆模式裡上緣留一顆淡淡的「畫筆 ?」,滑鼠移上去就整條攤開。不用背,忘了就去碰它
-const INK_USAGE = '1 2 3 換色 · H 螢光筆 · T 打字 · C 擦線 · Ctrl+Z 復原 · W 白板 · B 黑板(再按一次收掉) · Esc 收起'
+const INK_USAGE = '1 2 3 換色 · H 螢光筆 · T 打字 · 右鍵拖過去 擦線 · C 全擦 · Ctrl+Z 復原 · W 白板 · B 黑板(再按一次收掉) · Esc 收起'
 const inkHelp = document.createElement('div')
 inkHelp.id = 'ink-help'
 const inkHelpShort = document.createElement('span')
@@ -87,6 +89,11 @@ function scheduleInkDraw() {
 
 // 游標就是筆尖:顏色、粗細一看就知道現在拿哪支筆,不用工具列
 function inkCursor() {
+  if (inkErasing) {
+    const d = INK_ERASER * 2
+    const ring = `<svg xmlns="http://www.w3.org/2000/svg" width="${d}" height="${d}"><circle cx="${INK_ERASER}" cy="${INK_ERASER}" r="${INK_ERASER - 2}" fill="rgba(255,255,255,0.25)" stroke="#fff" stroke-width="3"/><circle cx="${INK_ERASER}" cy="${INK_ERASER}" r="${INK_ERASER - 2}" fill="none" stroke="#333" stroke-width="1.5"/></svg>`
+    return `url("data:image/svg+xml,${encodeURIComponent(ring)}") ${INK_ERASER} ${INK_ERASER}, cell`
+  }
   if (inkPlacingText) return 'text'
   const look = inkTool.type === 'highlight' ? INK_HIGHLIGHT : { color: inkTool.color, width: 10 }
   const size = Math.max(12, look.width)
@@ -119,6 +126,7 @@ function exitInk() {
   inking = false
   inkPlacingText = false
   inkStroke = null
+  inkErasing = null
   const left = leaveInk(inkActions)
   inkActions = left.actions
   inkBoard = left.board
@@ -184,23 +192,55 @@ function applyInkKey(action) {
 }
 
 // pointerdown 擋掉預設 = 後面的 mousedown 不會發生,一般拖曳、選取那套不會被觸發
-inkCanvas.addEventListener('pointerdown', (event) => {
-  if (!inking || event.button !== 0 || editingContent) return
-  event.preventDefault()
-  if (inkPlacingText) {
-    placeInkText(event.clientX, event.clientY)
-    return
-  }
+function captureInkPointer(event) {
   try {
     inkCanvas.setPointerCapture(event.pointerId)
   } catch (error) {
     // 抓不住指標也照畫,只是滑出視窗外那段會斷
   }
+}
+
+// 橡皮擦從上一個位置移到這裡:路上碰到的線整筆拿掉,併進這一趟的動作
+function eraseInkTo(x, y) {
+  const to = { x, y }
+  const hits = strokesHitAlong(inkStrokes(inkActions), inkErasing.last, to, INK_ERASER)
+  const before = inkErasing.action
+  if (!hits.length) {
+    inkErasing = { ...inkErasing, last: to }
+    return
+  }
+  const action = { kind: 'erase', gone: [...(before ? before.gone : []), ...hits] }
+  inkActions = before ? inkActions.map((a) => (a === before ? action : a)) : [...inkActions, action]
+  inkErasing = { last: to, action }
+  scheduleInkDraw()
+}
+
+inkCanvas.addEventListener('pointerdown', (event) => {
+  if (!inking || editingContent || inkStroke || inkErasing) return
+  if (event.button === 2) {
+    event.preventDefault()
+    captureInkPointer(event)
+    inkErasing = { last: { x: event.clientX, y: event.clientY }, action: null }
+    inkCanvas.style.cursor = inkCursor()
+    eraseInkTo(event.clientX, event.clientY)
+    return
+  }
+  if (event.button !== 0) return
+  event.preventDefault()
+  if (inkPlacingText) {
+    placeInkText(event.clientX, event.clientY)
+    return
+  }
+  captureInkPointer(event)
   inkStroke = startStroke(inkTool, event.clientX, event.clientY)
   scheduleInkDraw()
 })
 
 inkCanvas.addEventListener('pointermove', (event) => {
+  if (inkErasing) {
+    eraseInkTo(event.clientX, event.clientY)
+    return
+  }
   if (!inkStroke) return
   const coalesced = event.getCoalescedEvents ? event.getCoalescedEvents() : []
   const events = coalesced.length ? coalesced : [event]
@@ -209,6 +249,11 @@ inkCanvas.addEventListener('pointermove', (event) => {
 })
 
 function finishInkStroke() {
+  if (inkErasing) {
+    inkErasing = null
+    showInkState()
+    return
+  }
   if (!inkStroke) return
   inkActions = [...inkActions, { kind: 'stroke', stroke: inkStroke }]
   inkStroke = null

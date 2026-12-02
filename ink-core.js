@@ -4,6 +4,8 @@ const INK_PEN = { width: 5, alpha: 1 }
 const INK_HIGHLIGHT = { color: '#ffd400', width: 28, alpha: 0.38 }
 const INK_BOARDS = { w: 'white', b: 'black' }
 const INK_MIN_STEP = 1.5
+// 橡皮擦的半徑(右鍵拖曳):游標那個空心圈就是這麼大
+const INK_ERASER = 14
 
 // 黑板上黑筆看不見:黑色在黑板上畫成白色
 function inkColor(color, board) {
@@ -51,16 +53,49 @@ function undoInkAction(actions) {
   return { actions: actions.slice(0, -1), undone: actions[actions.length - 1] }
 }
 
-// C 擦線也是一個動作(wipe):它之前的線不畫,字不受影響;Ctrl+Z 退掉它,線就回來
+// C 擦線也是一個動作(wipe):它之前的線不畫,字不受影響;Ctrl+Z 退掉它,線就回來。
+// 右鍵擦線是 erase:記下這一趟擦掉了哪幾筆(gone),那幾筆不畫;退掉它就回來。
 function inkStrokes(actions) {
   const lastWipe = actions.map((a) => a.kind).lastIndexOf('wipe')
-  return actions.slice(lastWipe + 1).filter((a) => a.kind === 'stroke').map((a) => a.stroke)
+  const gone = new Set(actions.filter((a) => a.kind === 'erase').flatMap((a) => a.gone))
+  return actions
+    .slice(lastWipe + 1)
+    .filter((a) => a.kind === 'stroke' && !gone.has(a.stroke))
+    .map((a) => a.stroke)
+}
+
+function distToSegment(p, a, b) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len = dx * dx + dy * dy
+  const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+// 橡皮擦(半徑 radius)在 p 有沒有碰到這一筆:算到線的邊緣,粗的螢光筆比較好碰到
+function strokeHit(stroke, p, radius) {
+  const reach = radius + stroke.width / 2
+  const pts = stroke.points
+  if (pts.length === 1) return Math.hypot(p.x - pts[0].x, p.y - pts[0].y) <= reach
+  return pts.slice(1).some((b, i) => distToSegment(p, pts[i], b) <= reach)
+}
+
+// 滑鼠從 from 移到 to 這一段碰到哪幾筆。中間補點:滑鼠甩很快時,兩次回報之間跨過的線也擦得到
+function strokesHitAlong(strokes, from, to, radius) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / radius))
+  const path = Array.from({ length: steps + 1 }, (_, i) => ({
+    x: from.x + ((to.x - from.x) * i) / steps,
+    y: from.y + ((to.y - from.y) * i) / steps
+  }))
+  return strokes.filter((stroke) => path.some((p) => strokeHit(stroke, p, radius)))
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
     INK_PENS,
     INK_HIGHLIGHT,
+    INK_ERASER,
+    strokesHitAlong,
     inkColor,
     inkKeyAction,
     nextBoard,

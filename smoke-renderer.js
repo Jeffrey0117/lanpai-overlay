@@ -380,6 +380,24 @@
   assert('ink: C wipes the strokes but keeps the text', inkStrokes(inkActions).length === 0 && pinnedCount() === 1)
   key('z', { ctrlKey: true })
   assert('ink: Ctrl+Z after C brings the strokes back', inkStrokes(inkActions).length === 1 && pinnedCount() === 1)
+  // 右鍵橡皮擦:這時畫面上有一筆在 (10,10)。再畫一條橫線,右鍵從上往下掃過橫線
+  const right = (type, x, y) => inkCanvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 2, pointerId: 1, clientX: x, clientY: y }))
+  pointer('pointerdown', 500, 500)
+  pointer('pointermove', 700, 500)
+  pointer('pointerup', 700, 500)
+  right('pointerdown', 600, 440)
+  assert('ink: holding right shows the eraser cursor', inkCanvas.style.cursor.includes('cell') && Boolean(inkErasing))
+  right('pointermove', 600, 560)
+  right('pointerup', 600, 560)
+  const erasedPx = inkCtx.getImageData(Math.round(560 * devicePixelRatio), Math.round(500 * devicePixelRatio), 1, 1).data
+  assert('ink: right-drag erases the whole line it crosses, the other stays', inkStrokes(inkActions).length === 1 && erasedPx[3] === 0 && !inkErasing)
+  right('pointerdown', 900, 900)
+  right('pointerup', 900, 900)
+  const afterMiss = inkActions.length
+  key('z', { ctrlKey: true })
+  assert('ink: a right-click on nothing adds no step; Ctrl+Z brings the erased line back', inkActions.length === afterMiss - 1 && inkStrokes(inkActions).length === 2)
+  key('z', { ctrlKey: true })
+  assert('ink: back to the one stroke', inkStrokes(inkActions).length === 1)
   // 剛進畫筆那 1.8 秒提示條還在,小標籤會讓位;提示條退掉後才輪到它
   assert('ink: the usage chip steps aside while the entry hint shows', getComputedStyle(inkHelp).pointerEvents === 'none')
   inkHint.classList.remove('show')
